@@ -596,4 +596,96 @@
             }
         }
 
-        /
+        // Show hint
+        function showHint() {
+            if (!canFlip || hintUsed) return;
+            
+            const unmatchedCards = document.querySelectorAll('.card:not(.matched):not(.flipped)');
+            if (unmatchedCards.length < 2) return;
+            
+            // Find a matching pair
+            for (let i = 0; i < unmatchedCards.length; i++) {
+                for (let j = i + 1; j < unmatchedCards.length; j++) {
+                    if (unmatchedCards[i].dataset.pair === unmatchedCards[j].dataset.pair) {
+                        // Highlight the pair
+                        unmatchedCards[i].style.boxShadow = '0 0 30px #ffd700';
+                        unmatchedCards[j].style.boxShadow = '0 0 30px #ffd700';
+                        
+                        setTimeout(() => {
+                            unmatchedCards[i].style.boxShadow = '';
+                            unmatchedCards[j].style.boxShadow = '';
+                        }, 2000);
+                        
+                        hintUsed = true;
+                        moves += 2; // Penalty for using hint
+                        document.getElementById('moves').textContent = moves;
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Game won
+        function gameWon() {
+            const message = document.getElementById('message');
+            let rating = '';
+            
+            if (moves <= cards.length) {
+                rating = '⭐⭐⭐ Perfect Match!';
+            } else if (moves <= cards.length * 1.5) {
+                rating = '⭐⭐ Great Job!';
+            } else {
+                rating = '⭐ Good Effort!';
+            }
+            
+            message.innerHTML = `
+                <div>🎉 Congratulations! 🎉</div>
+                <div style="font-size: 18px; margin-top: 10px;">${rating}</div>
+                <div style="font-size: 16px; margin-top: 10px;">Completed in ${moves} moves</div>
+            `;
+            message.classList.add('show');
+            
+            // Update best score
+            if (moves < bestScore) {
+                bestScore = moves;
+                localStorage.setItem('loveMatchBestScore', bestScore);
+                document.getElementById('bestScore').textContent = bestScore;
+            }
+            
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+
+        // New game
+        function newGame() {
+            matchedPairs = 0;
+            moves = 0;
+            flippedCards = [];
+            canFlip = true;
+            hintUsed = false;
+            
+            document.getElementById('matches').textContent = '0';
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('loveFill').style.width = '0%';
+            document.getElementById('loveText').textContent = 'Find Your Matches!';
+            
+            createBoard();
+        }
+
+        // Difficulty selection
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                difficulty = this.dataset.level;
+                newGame();
+            });
+        });
+
+        // Initialize game
+        createFloatingHearts();
+        newGame();
+    </script>
+</body>
+</html>
